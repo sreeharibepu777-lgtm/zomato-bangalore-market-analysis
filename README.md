@@ -115,6 +115,7 @@ Built a Zomato-branded interactive workbook (`zomato_market_analysis1.xlsx`) bac
 * **Supply & Channel Analytics:** Features Top 10 Locations by Listings horizontal bar chart, Listings & Avg. Rating combo chart by Service Type, and Online Order (`58.87%`) / Book Table (`12.47%`) availability pie charts.
 
 * **8 Most Affordable Locations by Rating:** Dual-axis combo chart comparing Average Rating against Approx. Cost for Two across Bangalore's lowest-cost neighborhoods (*Yelahanka*, *City Market*, *CV Raman Nagar*, *Ejipura*, *South Bangalore*, *Magadi Road*, *North Bangalore*, and *Peenya*).
+* ![Excel Dashboard](assets/excel_dashboard.png)
 
 ## 📊 Power BI Dashboard Showcase
 
@@ -125,16 +126,19 @@ Designed a custom Zomato-themed, interactive **3-page Power BI report** (`zomato
 * **KPI Cards:** Total Listings (`51.72K`), Avg Rating (`3.69`), Avg Cost for Two (`555`), Total Votes (`14.67M`), Online Order % (`58.87%`), and Table Booking % (`12.47%`).
 
 * **Visuals:** Top 10 Locations horizontal bar chart, Listings & Avg Rating combo chart by Service Type, Online Order / Table Booking donut breakdowns with comparative rating/cost bars, and a Top Neighborhoods Summary Table.
+* ![Market Overview](assets/market_overview.png)
 
 ### 2. Cuisine, Pricing & Format Deep Dive
 
 * **KPI Cards:** Active Cuisines (`89`), Restaurant Types (`24`), Avg Votes per Listing (`284`), Median Cost (`400`), and High-Rated % $\ge 4.0$ (`24.12%`).
 
 * **Visuals:** Top 10 Primary Cuisines by Listings, Top 10 Listings & Avg Rating combo chart by Restaurant Format, Price Segment Distribution donut chart with tier-level rating/cost comparisons, and a Top Crowd-Favorite Restaurants Table.
+* ![Cuisine and Pricing](assets/cuisine_pricing.png)
 
 ### 3. Zomato Market Data (Record-Level Explorer)
 
 * **Interactive Data Grid:** Searchable, filterable record-level table displaying `Restaurant ID`, `Restaurant Name`, `Location`, `Primary Rest Type`, `Cuisines`, `Online Order`, `Book Table`, `Rating`, `Votes`, and `Cost for Two` for on-demand operational drill-down.
+* ![Market Data](assets/market_data.png)
 
 ## 📁 Repository Structure
 
