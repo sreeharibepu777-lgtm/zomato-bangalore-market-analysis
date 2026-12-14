@@ -76,22 +76,21 @@ Food-tech platforms and restaurant operators entering or scaling in hyper-compet
 
 ## 🧹 Data Cleaning & Feature Engineering (Python)
 
-The raw dataset suffered from shifted columns, embedded newlines in review tuples, mixed string-numeric formats, and missing values. Using `pandas` and `regex`, the pipeline produced a zero-null, analytics-ready dataset (`cleaned_zomato_data.csv`, **51,717 rows × 20 columns**):
+Implemented in `scripts/clean_zomato_data.py` using `pandas`, `numpy`, and `re` on `zomato.csv` (`latin1` encoding), standardizing raw records into `cleaned_zomato_data.csv` (and `cleaned_zomato_data.xlsx`):
 
-* **Schema Repair & Indexing:** Dropped corrupted overflow columns (`Column1`), renamed `Column2` to `url`, and generated a sequential primary key (`restaurant_id`).
-
-* **Rating & Cost Normalization:** Stripped `/5` suffixes and non-numeric flags (`NEW`, `-`) from `rate` to cast as `float64`; removed thousand-separator commas from `approx_cost(for two people)` to create numeric `approx_cost_for_two`.
-
-* **Contact & Text Standardization:** Normalized multi-line phone strings into clean comma-separated values (`phone_clean`), standardized location casing, and handled missing `menu_item` / `dish_liked` entries (`Not Listed`).
-
-* **Feature Engineering:**
-
-  * `primary_cuisine`: Extracted the lead cuisine from multi-cuisine strings (`cuisines_clean`) to enable clean grouping across 89 distinct cuisines.
-
-  * `primary_rest_type`: Extracted the primary operational format from compound types (e.g., `Casual Dining, Bar` $\rightarrow$ `Casual Dining`).
-
-  * `extracted_review_ratings_count`: Parsed nested `reviews_list` tuples to quantify the exact count of text-backed review ratings per restaurant.
-
+* **Schema Standardization & Keys:** Normalized column names to `snake_case`, inserted a sequential `restaurant_id` primary key (`1` to `N`), stripped carriage returns/newlines (`[\r\n]+`) across text columns, and dropped redundant raw columns (`phone`, `cuisines`, `approx_cost(for_two_people)`, and `reviews_list`) after cleaning.
+* **Numeric & Flag Normalization:**
+  * `rate`: Removed `/5` suffixes, validated numeric values within `0.0`–`5.0`, coerced invalid/non-numeric entries (`NEW`, `-`, etc.) to `NaN`, and rounded to 1 decimal place.
+  * `approx_cost_for_two`: Stripped commas, `₹`, and `Rs.` prefixes from `approx_cost(for_two_people)` and parsed clean numeric costs.
+  * `votes`: Coerced to numeric, rejected negative values as `NaN`, and cast to nullable integer (`Int64`).
+  * `online_order` & `book_table`: Trimmed whitespace and standardized case variations (`yes`/`YES` $\rightarrow$ `Yes`, `no`/`NO` $\rightarrow$ `No`).
+* **Phone & Categorical Formatting:** Extracted 10-digit `+91` mobile numbers and 8-digit `080` Bangalore landline numbers into `phone_clean` with uniform spacing, collapsed excess whitespace, and title-cased `location`, `rest_type`, `listed_in(type)`, `listed_in(city)`, and `cuisines_clean`.
+* **Feature Engineering & Bridge Table:**
+  * `primary_cuisine` & `primary_rest_type`: Extracted the first listed cuisine and restaurant format from comma-separated values.
+  * `extracted_review_ratings_count`: Counted `Rated X.X` occurrences inside `reviews_list` via regex.
+  * `cuisines_bridge`: Exploded multi-cuisine listings into a deduplicated `(restaurant_id, cuisine)` mapping structure.
+* **Missing Value Imputation:** Backfilled `location` from `listed_in(city)` (then `"Unknown"`), set `"Unknown"` for `cuisines_clean`, `primary_cuisine`, `rest_type`, and `primary_rest_type`, `"Not Available"` for `phone_clean`, `"Not Specified"` for `dish_liked`, `"Not Listed"` for `menu_item`, and imputed `approx_cost_for_two` and `rate` using `primary_rest_type` group medians with global median fallback.
+* 
 ## 🗄️ SQL Exploratory & Business Analysis
 
 The cleaned dataset was loaded into MySQL (`zomato_restaurants`) to execute production analytical queries (`zomato_restorents.sql`):
@@ -152,6 +151,8 @@ zomato-bangalore-market-analysis/
 ├── data/
 │   ├── uncleaned_data_small_part.csv # Sample of raw uncleaned Zomato data (999 rows)
 │   └── cleaned_zomato_data.csv       # Full cleaned & feature-engineered dataset (51,717 rows)
+├── scripts/
+    ├──clean_zomato_data.py
 ├── excel/
 │   └── zomato_market_analysis1.xlsx  # Interactive Excel Pivot Dashboard & underlying tables
 ├── sql/
