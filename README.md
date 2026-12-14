@@ -1,0 +1,152 @@
+# 🍽️ Zomato Bangalore Market & Restaurant Performance Analysis
+
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-Data%20Cleaning-150458?style=for-the-badge&logo=pandas&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.0%2B-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![Power BI](https://img.shields.io/badge/Power%20BI-Dashboard-F2C811?style=for-the-badge&logo=powerbi&logoColor=black)
+
+An end-to-end data analytics and business intelligence pipeline analyzing **51,717 Zomato restaurant listings** across Bangalore. This project transforms raw, multi-line, unstandardized web-scraped records into a relational **MySQL** database and an interactive **3-page Power BI executive report** uncovering neighborhood supply density, cuisine economics, pricing tiers, and digital ordering/booking adoption.
+
+---
+
+## 📋 Table of Contents
+- [Business Problem & Objectives](#-business-problem--objectives)
+- [End-to-End Architecture](#-end-to-end-architecture)
+- [Key Findings & Executive Insights](#-key-findings--executive-insights)
+- [Data Cleaning & Feature Engineering (Python)](#-data-cleaning--feature-engineering-python)
+- [SQL Exploratory & Business Analysis](#-sql-exploratory--business-analysis)
+- [Power BI Dashboard Showcase](#-power-bi-dashboard-showcase)
+- [Repository Structure](#-repository-structure)
+- [How to Reproduce](#-how-to-reproduce)
+
+---
+
+## 🎯 Business Problem & Objectives
+
+Food-tech platforms and restaurant operators entering or scaling in hyper-competitive metro markets like Bangalore need granular visibility into supply saturation, customer engagement, and unit pricing. This project answers four core business questions:
+
+1. **Geographic Supply vs. Engagement:** Which Bangalore neighborhoods have the highest concentration of restaurants, and do high-supply zones maintain strong customer ratings?
+2. **Digital Channel Impact:** How do **Online Ordering** and **Table Booking** capabilities correlate with average restaurant ratings and approximate cost for two?
+3. **Cuisine & Format Economics:** Which primary cuisines and restaurant formats dominate supply versus command premium ratings?
+4. **Price Tier Performance:** How are listings distributed across Budget, Mid-Range, Upscale, and Premium price segments, and how does price influence customer satisfaction?
+
+---
+
+## 🔄 End-to-End Architecture
+
+```text
+┌───────────────────────────┐     ┌──────────────────────────────────┐     ┌─────────────────────────────┐
+│   Raw Zomato Dataset      │     │   Python Data Engineering        │     │   MySQL Relational DB       │
+│  • 51,717 raw records     │────▶│  • Regex & string normalization  │────▶│  • zomato_restaurants table │
+│  • Corrupted columns &    │     │  • Null imputation & type casts  │     │  • Aggregated KPI & segment │
+│    nested review strings  │     │  • Feature extraction (20 cols)  │     │    analytical queries       │
+└───────────────────────────┘     └──────────────────────────────────┘     └──────────────┬──────────────┘
+                                                                                          │
+                                                                                          ▼
+                                                                           ┌─────────────────────────────┐
+                                                                           │   Power BI Executive Report │
+                                                                           │  • Page 1: Market Overview  │
+                                                                           │  • Page 2: Cuisine & Price  │
+                                                                           │  • Page 3: Market Data Grid │
+                                                                           └─────────────────────────────┘
+```
+
+---
+
+## 💡 Key Findings & Executive Insights
+
+| Metric | Value | Business Takeaway |
+| :--- | :---: | :--- |
+| **Total Restaurant Listings** | **51,717** | Dense market concentration led by **BTM (5,125)**, **HSR (2,524)**, and **Koramangala 5th Block (2,507)**. |
+| **Market Average Rating** | **3.69 / 5.0** | Only **24.12%** of listings achieve a high rating ($\ge 4.0$), signaling strong differentiation among top operators. |
+| **Average / Median Cost for Two** | **₹555 / ₹400** | Right-skewed pricing driven by fine-dining outliers up to ₹6,000; **57.49%** of the market sits in the **Mid-Range (₹300–₹700)** tier. |
+| **Total Customer Votes** | **14.67M** | Average of **284 votes per listing**, heavily concentrated in established dine-out hubs like Koramangala and Indiranagar. |
+| **Online Order Adoption** | **58.87%** | Delivery-enabled outlets average **3.71 rating** (vs. **3.65** without) at a lower average cost (**₹525** vs. **₹598**). |
+| **Table Booking Adoption** | **12.47%** | Table-booking venues command a significantly higher average rating (**4.14** vs. **3.63**) and **2.6x higher spend** (**₹1,300** vs. **₹500**). |
+
+### Strategic Takeaways
+* **The Volume vs. Quality Trade-Off:** *Delivery* accounts for the largest service-type volume (~26K listings) but holds the lowest average rating (**3.65**), whereas experiential formats like *Pubs & Bars* (**4.02**) and *Drinks & Nightlife* (**4.02**) lead customer satisfaction.
+* **Cuisine Saturation:** **North Indian (12,299 listings)** and **South Indian (5,010 listings)** dominate supply across **89 active primary cuisines** and **24 restaurant formats** (*Quick Bites* alone represents **19,521** listings).
+* **Price-Rating Correlation:** Customer ratings scale steadily with price tier—rising from **3.58** in *Budget ($< ₹300$)* and **3.62** in *Mid-Range ($₹300–₹700$)* to **3.95** in *Upscale ($₹701–₹1,500$)* and **4.15** in *Premium ($> ₹1,500$)*.
+
+---
+
+## 🧹 Data Cleaning & Feature Engineering (Python)
+
+The raw dataset suffered from shifted columns, embedded newlines in review tuples, mixed string-numeric formats, and missing values. Using `pandas` and `regex`, the pipeline produced a zero-null, analytics-ready dataset (`cleaned_zomato_data.csv`, **51,717 rows × 20 columns**):
+
+* **Schema Repair & Indexing:** Dropped corrupted overflow columns (`Column1`), renamed `Column2` to `url`, and generated a sequential primary key (`restaurant_id`).
+* **Rating & Cost Normalization:** Stripped `/5` suffixes and non-numeric flags (`NEW`, `-`) from `rate` to cast as `float64`; removed thousand-separator commas from `approx_cost(for two people)` to create numeric `approx_cost_for_two`.
+* **Contact & Text Standardization:** Normalized multi-line phone strings into clean comma-separated values (`phone_clean`), standardized location casing, and handled missing `menu_item` / `dish_liked` entries (`Not Listed`).
+* **Feature Engineering:**
+  * `primary_cuisine`: Extracted the lead cuisine from multi-cuisine strings (`cuisines_clean`) to enable clean grouping across 89 distinct cuisines.
+  * `primary_rest_type`: Extracted the primary operational format from compound types (e.g., `Casual Dining, Bar` $\rightarrow$ `Casual Dining`).
+  * `extracted_review_ratings_count`: Parsed nested `reviews_list` tuples to quantify the exact count of text-backed review ratings per restaurant.
+
+---
+
+## 🗄️ SQL Exploratory & Business Analysis
+
+The cleaned dataset was loaded into MySQL (`zomato_restaurants`) to execute production analytical queries (`zomato_restorents.sql`):
+
+* **Top-Rated Cuisines (Engagement-Filtered):** Ranked top 10 `primary_cuisine` categories by average rating and cost for two, filtering out low-sample noise (`WHERE votes >= 100`).
+* **Channel Cross-Tabulation:** Grouped by `online_order` and `book_table` combinations to measure listing volume, rating uplift, and average check size.
+* **Neighborhood Hotspots:** Aggregated top 15 Bangalore locations by supply count, average rating, and cumulative votes (`HAVING total_votes >= 100`).
+* **Dynamic Price Tier Segmentation:** Used SQL `CASE` expressions and window functions (`SUM(COUNT(*)) OVER ()`) to calculate listing share, average rating, and average votes across four price tiers.
+* **Crowd-Favorite Benchmarking:** Identified top 25 high-trust venues meeting strict quality and volume thresholds (`rate >= 4.2 AND votes >= 500`).
+
+---
+
+## 📊 Power BI Dashboard Showcase
+
+Designed a custom Zomato-themed, interactive **3-page Power BI report** (`zomato_market_analysis.pbix`) featuring global slicers (**City Zones**, **Service Type**, **Online Order**, **Book Table**) and seamless page navigation buttons:
+
+### 1. Market Overview & Restaurant Performance
+* **KPI Cards:** Total Listings (`51.72K`), Avg Rating (`3.69`), Avg Cost for Two (`555`), Total Votes (`14.67M`), Online Order % (`58.87%`), and Table Booking % (`12.47%`).
+* **Visuals:** Top 10 Locations horizontal bar chart, Listings & Avg Rating combo chart by Service Type, Online Order / Table Booking donut breakdowns with comparative rating/cost bars, and a Top Neighborhoods Summary Table.
+* ![Market Overview](assets/market_overview.png)
+
+### 2. Cuisine, Pricing & Format Deep Dive
+* **KPI Cards:** Active Cuisines (`89`), Restaurant Types (`24`), Avg Votes per Listing (`284`), Median Cost (`400`), and High-Rated % $\ge 4.0$ (`24.12%`).
+* **Visuals:** Top 10 Primary Cuisines by Listings, Top 10 Listings & Avg Rating combo chart by Restaurant Format, Price Segment Distribution donut chart with tier-level rating/cost comparisons, and a Top Crowd-Favorite Restaurants Table.
+* ![Cuisine and Pricing](assets/cuisine_pricing.png)
+
+### 3. Zomato Market Data (Record-Level Explorer)
+* **Interactive Data Grid:** Searchable, filterable record-level table displaying `Restaurant ID`, `Restaurant Name`, `Location`, `Primary Rest Type`, `Cuisines`, `Online Order`, `Book Table`, `Rating`, `Votes`, and `Cost for Two` for on-demand operational drill-down.
+* ![Market Data](assets/market_data.png)
+
+---
+
+## 📁 Repository Structure
+
+```text
+zomato-bangalore-market-analysis/
+├── assets/
+│   ├── market_overview.png           # Page 1 Power BI dashboard screenshot
+│   ├── cuisine_pricing.png           # Page 2 Power BI dashboard screenshot
+│   └── market_data.png               # Page 3 Power BI dashboard screenshot
+├── data/
+│   ├── uncleaned_data_small_part.csv # Sample of raw uncleaned Zomato data (999 rows)
+│   └── cleaned_zomato_data.csv       # Full cleaned & feature-engineered dataset (51,717 rows)
+├── sql/
+│   └── zomato_restorents.sql         # MySQL business analysis & segmentation queries
+├── powerbi/
+│   └── zomato_market_analysis.pbix   # Interactive 3-page Power BI report
+└── README.md                         # Project documentation
+```
+
+---
+
+## 🚀 How to Reproduce
+
+1. **Clone the Repository**
+   ```bash
+   git clone https://github.com/sreeharibepu777-lgtm/zomato-bangalore-market-analysis.git
+   cd zomato-bangalore-market-analysis
+   ```
+2. **Explore the Data**
+   * Inspect `data/uncleaned_data_small_part.csv` alongside `data/cleaned_zomato_data.csv` to review schema transformations and feature engineering outputs.
+3. **Run MySQL Queries**
+   * Import `data/cleaned_zomato_data.csv` into a MySQL database (`techpanda_assignment.zomato_restaurants`) and execute `sql/zomato_restorents.sql`.
+4. **Open the Power BI Report**
+   * Open `powerbi/zomato_market_analysis.pbix` in **Power BI Desktop** (March 2026 or later) and refresh the data source path if prompted.
