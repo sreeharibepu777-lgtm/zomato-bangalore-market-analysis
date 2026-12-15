@@ -186,3 +186,17 @@ zomato-bangalore-market-analysis/
 5. **Open the Power BI Report**
 
    * Open `powerbi/zomato_market_analysis.pbix` in **Power BI Desktop** (March 2026 or later) and refresh the data source path if prompted.
+
+  
+## 🔒 Security Note
+
+*Database credentials used during local development in the notebook should be stored in environment variables (`.env`) rather than hardcoded prior to deploying in a shared environment.*
+
+## 👤 Author
+
+**\[Sreehari P\]**
+
+*Data Analyst | SQL • Python • Power BI • Excel*
+
+[LinkedIn][https://linkedin.com/in/your-profile](https://www.linkedin.com/in/sreehari-p-a82916251/) 
+
