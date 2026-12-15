@@ -194,9 +194,9 @@ zomato-bangalore-market-analysis/
 
 ## 👤 Author
 
-**\[Sreehari P\]**
+**\Sreehari P\**
 
 *Data Analyst | SQL • Python • Power BI • Excel*
 
-[LinkedIn][https://linkedin.com/in/your-profile](https://www.linkedin.com/in/sreehari-p-a82916251/) 
+LinkedIn : [https://linkedin.com/in/your-profile](https://www.linkedin.com/in/sreehari-p-a82916251/) 
 
