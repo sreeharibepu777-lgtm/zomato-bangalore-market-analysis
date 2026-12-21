@@ -156,7 +156,7 @@ zomato-bangalore-market-analysis/
 │   └── cleaned_zomato_data.csv       # Full cleaned & feature-engineered dataset (51,717 rows)
 ├── scripts/
 │   ├── clean_zomato_data.py          # Data cleaning, regex parsing & feature engineering pipeline
-│   └── train_rating_model.py         # Leak-free scikit-learn high-rating classification baseline
+│   └── ml_py.py                      # Leak-free scikit-learn high-rating classification baseline
 ├── excel/
 │   └── zomato_market_analysis1.xlsx  # Interactive Excel Pivot Dashboard & underlying tables
 ├── sql/
